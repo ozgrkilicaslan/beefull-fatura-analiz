@@ -41,10 +41,10 @@ class EpiasClient:
     def post(self, path, payload):
         if not self.token or time.monotonic() >= self.expires: self.authenticate()
         try:
-            r = self.session.post(BASE+path, json=payload, headers={'TGT':self.token}, timeout=30)
+            r = self.session.post(BASE+path, json=payload, headers={'TGT':self.token}, timeout=45)
             if r.status_code == 401:
                 self.authenticate()
-                r = self.session.post(BASE+path, json=payload, headers={'TGT':self.token}, timeout=30)
+                r = self.session.post(BASE+path, json=payload, headers={'TGT':self.token}, timeout=45)
             r.raise_for_status()
             return r.json()
         except (requests.RequestException, ValueError):
@@ -53,7 +53,7 @@ class EpiasClient:
     def all_items(self, path, payload):
         items, number = [], 1
         while True:
-            data = self.post(path, {**payload, 'page': {'number': number, 'size': 100}})
+            data = self.post(path, {**payload, 'page': {'number': number, 'size': 10000}})
             batch = data.get('items', [])
             items.extend(batch)
             page = data.get('page') or {}

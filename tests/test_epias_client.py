@@ -60,6 +60,7 @@ def test_sayfalama_ve_saat_alani():
     c=EpiasClient('x','y')
     def post(path, body):
         page=body['page']['number']
+        assert body['page']['size']==10000
         return {'items':[{'date':'2026-10-01T00:00:00+03:00','hour':f'0{page-1}:00','price':page*100}], 'page':{'total':2}}
     c.post=post
     avg,_,count=c.ptf(date(2026,10,1),date(2026,10,1))

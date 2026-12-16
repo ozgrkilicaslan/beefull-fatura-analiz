@@ -10,7 +10,7 @@ py -m venv .venv
 .\.venv\Scripts\python -m streamlit run app.py
 ```
 
-EPİAŞ bilgileri `.streamlit/secrets.toml.example` örneğine göre yerel `.streamlit/secrets.toml` dosyasına veya `EPIAS_USERNAME` ve `EPIAS_PASSWORD` ortam değişkenlerine konur. Secrets dosyasını Git'e eklemeyin. Bilgi yoksa gelişmiş alandan manuel PTF ve YEKDEM kullanılabilir. EPİAŞ entegrasyonu gerçek yetkili hesapla henüz doğrulanmamıştır; gerçek YEKDEM servisinin birincil uç noktası kullanılır, doğrulanmış bir yedek uç nokta tanımlanmamıştır.
+EPİAŞ bilgileri `.streamlit/secrets.toml.example` örneğine göre yerel `.streamlit/secrets.toml` dosyasına veya `EPIAS_USERNAME` ve `EPIAS_PASSWORD` ortam değişkenlerine konur. Secrets dosyasını Git'e eklemeyin. Bilgi yoksa özel PTF ve YEKDEM değerleri kullanılabilir. 16.12.2026 tarihinde canlı TGT, Ekim 2026 saatlik PTF ve 2026 gerçekleşen YEKDEM sorguları doğrulandı; servisler ve yetkiler zamanla değişebilir. Gerçek YEKDEM için birincil uç nokta kullanılır; doğrulanmış yedek uç nokta tanımlanmamıştır.
 
 ## Test
 
@@ -49,6 +49,8 @@ Cloud dosya sistemi kalıcı kabul edilmez. Yönetim ekranlarından JSON indirip
 
 ## Mimari
 
+- `DESIGN.md`: Beefull tasarım sistemi ve dil ilkeleri.
+- Ekranlar: Fatura ve Komisyon Analizi, Tarife ve Vergi Oranları, YEKDEM Yönetimi ve Ödeme Takvimi.
 - `core/`: saf hesaplama ve toplu işlem.
 - `services/`: ağırlıklar, JSON saklama, EPİAŞ, EPDK ayrıştırıcıları ve isteğe bağlı GitHub API.
 - `exports/`: canlı formüllü Excel ve Unicode PDF.
