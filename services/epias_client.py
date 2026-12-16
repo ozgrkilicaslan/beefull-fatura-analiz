@@ -64,7 +64,7 @@ class EpiasClient:
                 raise EpiasError('EPİAŞ sayfalı verisi eksik döndü.')
             number += 1
 
-    def ptf(self, baslangic, bitis):
+    def ptf_detay(self, baslangic, bitis):
         if bitis < baslangic: raise EpiasError('Son okuma ilk okumadan önce olamaz.')
         payload = {'startDate':f'{baslangic}T00:00:00+03:00','endDate':f'{bitis}T23:00:00+03:00'}
         items = self.all_items('markets/dam/data/mcp', payload)
@@ -81,7 +81,11 @@ class EpiasClient:
         warning = f'{days} günün verisi çekildi, kalan {missing} gün henüz oluşmadı.' if missing else None
         if len(hours) < days*24:
             warning = (warning or '') + f' Bazı günlerde saatlik kayıt eksik ({len(hours)} saat).'
-        return sum(hours.values())/len(hours), warning, len(hours)
+        return sum(hours.values())/len(hours), warning, [(day.isoformat(), hour, price) for (day, hour), price in sorted(hours.items())]
+
+    def ptf(self, baslangic, bitis):
+        ortalama, uyari, kayitlar = self.ptf_detay(baslangic, bitis)
+        return ortalama, uyari, len(kayitlar)
 
     def yekdem(self, baslangic, bitis):
         payload = {'startDate':f'{baslangic}T00:00:00+03:00','endDate':f'{bitis}T00:00:00+03:00'}
@@ -103,3 +107,9 @@ def cached_ptf(baslangic, bitis, username, password):
 @st.cache_data(ttl=900, show_spinner=False)
 def cached_yekdem(baslangic, bitis, username, password):
     return _client(username, password).yekdem(baslangic, bitis)
+
+
+@st.cache_data(ttl=900, show_spinner=False)
+def cached_ptf_detay(baslangic, bitis, username, password):
+    """Ortalama ile birlikte doğrulanmış saatlik kayıtları getirir."""
+    return _client(username, password).ptf_detay(baslangic, bitis)

@@ -1,15 +1,20 @@
-# Beefull tasarım sistemi
+# Beefull CRM tasarım sistemi
 
-Enerji maliyetlerini açık ve güvenilir gösteren, veri yoğun kurumsal arayüz. Görsel hiyerarşi, erişilebilirlik, açık dil ve sayısal karşılaştırma önceliklidir. Tasarım yaklaşımı [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design), [Impeccable](https://github.com/pbakaus/impeccable) ve [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) kaynaklarından esinlenir.
+Beefull, enerji verisini sıcak ve güven veren bir CRM çalışma alanında sunar. Referans yaklaşımı: Anthropic frontend-design (özgün kimlik), Impeccable (görsel sadelik), awesome-design-md (belgelenmiş tasarım sistemi) ve UI UX Pro Max (erişilebilirlik ve tema uyumu).
 
-## Renk ve tipografi
+## Temalar
 
-- Marka: `#F5B700`; hover `#E0A600`; yumuşak yüzey `#FEF9E7`.
-- Karbon: `#0F172A`, `#111827`; ikincil metin `#475569`.
-- Arka plan `#F8FAFC`, yüzey `#FFFFFF`, sınır `#E2E8F0`.
-- Avantaj `#059669` / `#ECFDF5`; uyarı `#D97706` / `#FFFBEB`; yüksek maliyet `#DC2626` / `#FEF2F2`.
-- Inter, Plus Jakarta Sans veya yerel system-ui; sayılarda `tabular-nums`, Türkçe para ve yüzde biçimi.
+| Belirteç | Aydınlık | Karanlık |
+|---|---|---|
+| Sayfa | #F5F2EB | #0E1015 |
+| Kart | #FFFFFF | #171B24 |
+| Alternatif yüzey | #FFFBEB | #231D12 |
+| Kenarlık | #E7DFCF | #2A2F3D |
+| Ana metin | #1C1917 | #F3F4F6 |
+| İkincil metin | #57534E | #A1A1AA |
+| Marka sarısı | #F5B700 | #F5B700 |
+| Turuncu | #EA580C | #FB923C |
 
-## Bileşen ve dil ilkeleri
+Inter / Plus Jakarta Sans, yoksa sistem yazı tipi; sayılarda tabular-nums. Boşluklarda 8 piksel ritim, belirgin başlık ve klavye ile erişilebilir yerel Streamlit kontrolleri kullanılır. Öne çıkan KPI sıcak altın degrade ile vurgulanır. Anlam renklerinin tek başına bilgi taşımaması ve WCAG AA kontrastının doğrulanması hedeflenir.
 
-Kompakt gruplar, belirgin başlıklar, düşük kontrastlı sınırlar ve yeterli boşluk kullan. Kartlar mali değerleri, kaynak ve tarih bilgilerini açıkça ayırsın. Hata ve boş durumlar eylem öneren kısa Türkçe cümleler içersin. Grafikler negatif değerleri gizlemesin. Kişisel bilgileri ekrana veya rapora yalnızca kullanıcı isterse dahil et. Erişilebilir widget etiketleri, klavye erişimi ve mobil uyum korunur. Streamlit yerel konteynerleri kullanılır; iframe ile tasarım yapılmaz. Yönetim ekranlarının açık olması ve yedekleme sınırı yayın öncesinde değerlendirilir.
+Tablolar dar ekranda yatay kaydırılır; karanlık temada düzenleme Streamlit grid yerine satır formlarıyla yapılır. Grafik zemini, metin, ızgara ve bilgi kutuları tema ile birlikte değişir. Harici iframe kullanılmaz. Metinler kısa, Türkçe ve eyleme yöneliktir.

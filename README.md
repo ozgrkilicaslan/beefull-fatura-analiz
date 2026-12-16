@@ -56,3 +56,9 @@ Cloud dosya sistemi kalıcı kabul edilmez. Yönetim ekranlarından JSON indirip
 - `exports/`: canlı formüllü Excel ve Unicode PDF.
 - `ui/`: analiz, tarife, YEKDEM ve ödeme ekranları.
 - `data/`: gömülü kaynak verileri; `Gerekli/` ve APEF klasörü Git dışıdır.
+
+## CRM arayüzü ve rapor
+
+Aydınlık/karanlık tema oturum boyunca üst bardan değiştirilebilir. Fatura tutarı ve tüketim Türkçe sayı biçimiyle girilir. Hedef komisyon simülatörü dönemlik net tasarruf ile vergiler dahil fatura düşüşünü gösterir; yıllık değer aynı tüketim profilinin 12 dönem sürmesi varsayımıdır.
+
+Excel raporu yönetici özeti, ağırlık ve kaynaklar ile saatlik PTF detayını içerir. Excel formüllerinin sonuçları dosya hesaplama destekli bir uygulamada açıldığında güncellenir. PTF özel değerle girildiğinde saatlik piyasa kayıtları yerine özel değer kullanıldığı açıkça belirtilir. Tasarım ilkeleri `DESIGN.md` dosyasındadır.

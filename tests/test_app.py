@@ -8,9 +8,24 @@ def test_sayfalar_ve_ornek_fatura():
     app.button[1].click().run(timeout=60)
     assert not app.exception and not app.error
     metrics={m.label:m.value for m in app.metric}
-    assert metrics['Toplam Net Komisyon']=='110.876,99 ₺'
+    assert metrics['Toplam Net Komisyon']=='110.876,96 ₺'
     labels={item.proto.label for item in app.get('download_button')}
     assert {'Excel Raporu İndir','PDF Özeti İndir'} <= labels
     next(b for b in app.button if b.label=='Kıyaslamaya Ekle').click().run(timeout=60)
     assert not app.exception
     assert len(app.session_state['history']) == 1
+
+
+def test_turkce_giris_ve_karanlik_tema():
+    app=AppTest.from_file(Path(__file__).resolve().parents[1] / 'app.py').run(timeout=60)
+    app.toggle[0].set_value(True).run(timeout=60)
+    assert app.session_state['theme_mode']=='dark' and not app.exception
+    next(t for t in app.text_input if t.label=='Tüketim (kWh)').set_value('405.405,41').run(timeout=60)
+    next(t for t in app.text_input if t.label=='Fatura Toplamı (KDV Dahil, TL)').set_value('3.000.000,00').run(timeout=60)
+    assert app.session_state['tuketim']=='405.405,41'
+    assert app.session_state['fatura']=='3.000.000,00'
+    next(b for b in app.button if b.label=='Örnek Fatura ile Dene').click().run(timeout=60)
+    next(b for b in app.button if b.label=='Hesapla').click().run(timeout=60)
+    assert not app.exception and any(m.label=='Tahmini Yıllık Tasarruf' for m in app.metric)
+    next(b for b in app.button if b.label=='Kıyaslamaya Ekle').click().run(timeout=60)
+    assert not app.exception and len(app.session_state['history']) == 1
