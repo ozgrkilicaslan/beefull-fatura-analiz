@@ -31,6 +31,27 @@ def test_401_tekrar_ve_eksik():
 def test_bilgi_eksik():
     with pytest.raises(EpiasError): EpiasClient(None,None,Session()).authenticate()
 
+def test_seffaflik_cas_istek_sozlesmesi():
+    import requests
+    class Capture:
+        def post(self, url, **kwargs):
+            self.request = requests.Request('POST', url, data=kwargs['data'], headers=kwargs['headers']).prepare()
+            return Response(text='TGT-example')
+    session=Capture(); client=EpiasClient('example-user','example-secret',session)
+    client.authenticate()
+    request=session.request
+    assert request.url == 'https://giris.epias.com.tr/cas/v1/tickets'
+    assert request.headers['Content-Type'] == 'application/x-www-form-urlencoded'
+    assert request.headers['Accept'] == 'text/plain'
+    assert request.body == 'username=example-user&password=example-secret'
+
+def test_cas_401_kullaniciya_guvenli_mesaj():
+    class Denied:
+        def post(self, *args, **kwargs): return Response(status=401)
+    with pytest.raises(EpiasError, match='HTTP 401') as error:
+        EpiasClient('example-user','example-secret',Denied()).authenticate()
+    assert 'example-secret' not in str(error.value)
+
 def test_yekdem_versiyon_ve_alan():
     c=EpiasClient('x','y'); c.post=lambda *_: {'items':[{'period':'2026-10-01','version':'2026-11-01','supplierUnitCost':10,'unitCost':999},{'period':'2026-10-01','version':'2026-12-01','supplierUnitCost':20,'unitCost':999}]}
     assert c.yekdem(date(2026,10,1),date(2026,10,31))=={'2026-10':20}

@@ -11,7 +11,10 @@ def header():
     st.markdown(CSS, unsafe_allow_html=True)
     user, password = credentials()
     st.markdown(f'<div style="display:flex;align-items:center;gap:15px">{LOGO}<div><h1 style="margin:0">Beefull</h1><span>Elektrik Fatura & Komisyon Analizi</span></div></div>', unsafe_allow_html=True)
-    st.caption('EPİAŞ: bilgiler tanımlı' if user and password else 'EPİAŞ: bilgiler tanımlı değil')
+    if st.session_state.get('epias_verified'):
+        st.caption('EPİAŞ API: Hazır')
+    else:
+        st.caption('EPİAŞ: bilgiler tanımlı, bağlantı henüz doğrulanmadı' if user and password else 'EPİAŞ: bilgiler tanımlı değil')
 
 def grafikler(r):
     labels=['PTF','YEKDEM','Dağıtım','Baz BTV','Baz KDV','Komisyon KDV','Komisyon BTV','Net Komisyon','Net Enerji','Enerji Dışı','Brüt Fatura']

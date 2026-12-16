@@ -6,7 +6,7 @@ import requests
 import streamlit as st
 
 BASE = 'https://seffaflik.epias.com.tr/electricity-service/v1/'
-CAS = 'https://cas.epias.com.tr/cas/v1/tickets'
+CAS = 'https://giris.epias.com.tr/cas/v1/tickets'
 
 def credentials():
     try:
@@ -28,7 +28,9 @@ class EpiasClient:
     def authenticate(self):
         if not self.username or not self.password: raise EpiasError('EPİAŞ kullanıcı bilgileri tanımlanmamış.')
         try:
-            r = self.session.post(CAS, data={'username':self.username,'password':self.password}, headers={'Accept':'text/plain'}, timeout=20)
+            r = self.session.post(CAS, data={'username':self.username,'password':self.password}, headers={'Accept':'text/plain', 'Content-Type':'application/x-www-form-urlencoded'}, timeout=20)
+            if r.status_code == 401:
+                raise EpiasError('EPİAŞ kimlik doğrulamasını reddetti (HTTP 401); hesap bilgilerini veya hesap durumunu kontrol edin.')
             r.raise_for_status()
             token = r.text.strip()
             if not token.startswith('TGT-'): raise EpiasError('EPİAŞ oturum yanıtı geçersiz.')

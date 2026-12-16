@@ -47,7 +47,9 @@ def render():
             if auto:
                 for month,val in cached_yekdem(ilk,son,user,pw).items(): data.setdefault(month,{'gerceklesen':None,'epdk':None,'ck':None})['gerceklesen']=val
             if not mp:
+                st.session_state['epias_verified'] = False
                 ptf,warning,hours=cached_ptf(ilk,son,user,pw)
+                st.session_state['epias_verified'] = True
                 if warning: st.warning(warning)
             if not my: yek=yekdem_ortalama(ilk,son,data,mod)
             periods=oku('dagitim_tarifeleri.json'); dist,old=dagitim_ortalama(ilk,son,periods,grup)
