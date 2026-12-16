@@ -19,5 +19,11 @@ def test_simulator():
     assert sim['yillik_tasarruf']==pytest.approx(sim['fatura_dususu']*12)
 
 def test_themes():
-    assert '#0E1015' in theme_css('dark')
-    assert '#F5F2EB' in theme_css('light')
+    assert '#0A1122' in theme_css('dark')
+    assert '#F4F1EA' in theme_css('light')
+
+
+def test_dark_calendar_and_kpi_styles():
+    css=theme_css('dark')
+    assert '#13203A' in css and '#192948' in css and '#FFD166' in css
+    assert 'stDateInputCalendar' in css and 'stMetricValue' in css

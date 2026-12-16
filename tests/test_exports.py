@@ -13,12 +13,19 @@ def test_excel_formuller():
     assert s['D31'].value=='=D28-D29-D30'
     assert s['D32'].value=='=IF((D23+D24)>0,D31/(D23+D24),0)'
     assert s['B3'].value=='00123' and s['B3'].number_format=='@'
-    assert wb.sheetnames == ['Anasayfa','Ağırlık ve Kaynaklar','PTF Saatlik Detay']
+    assert wb.sheetnames == ['Anasayfa','Grafikler','Ağırlık ve Kaynaklar','PTF Saatlik Detay']
     assert s['F23'].value == "='PTF Saatlik Detay'!E3"
     assert s['F24'].value == "='Ağırlık ve Kaynaklar'!D3"
     assert 'SUMPRODUCT' in wb['Ağırlık ve Kaynaklar']['D3'].value
     assert 'AVERAGE' in wb['PTF Saatlik Detay']['E3'].value
-    assert len(s._charts) == 2
+    charts=wb['Grafikler']._charts
+    assert len(charts)==2 and len(s._charts)==0
+    assert charts[0].type=='bar' and charts[0].legend is None
+    assert charts[0].anchor._from.row==4 and charts[1].anchor._from.row==30
+    labels=charts[1].dataLabels
+    assert labels.showPercent and labels.showLeaderLines
+    assert not any((labels.showCatName,labels.showVal,labels.showSerName,labels.showLegendKey))
+    assert wb['Grafikler']['U3'].value=="='Anasayfa'!D23"
     assert load_workbook(BytesIO(export_comparison_excel([{'Ad':'Örnek'}]))).active['A2'].value=='Örnek'
 
 def test_pdf():
@@ -37,3 +44,12 @@ def test_saatlik_kayitlar_ve_agirliklar():
     assert wb['PTF Saatlik Detay']['E3'].value=='=AVERAGE(C7:C8)'
     assert 'B6:B7' in wb['Ağırlık ve Kaynaklar']['D3'].value
     assert wb['Ağırlık ve Kaynaklar']['G6'].value==100
+
+
+def test_negatif_komisyonda_grafik_serisi():
+    g=FaturaGirdisi(100,1,1000,100,200,.05,.2)
+    wb=load_workbook(BytesIO(export_excel(g)))
+    graph=wb['Grafikler']
+    assert graph['U8'].value=="='Anasayfa'!D31"
+    assert graph['V8'].value=="=MAX(0,U8*'Anasayfa'!$B$11)"
+    assert graph._charts[1].anchor._from.row-graph._charts[0].anchor._from.row>=26

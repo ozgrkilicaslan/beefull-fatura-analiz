@@ -12,11 +12,11 @@ def tr(value, digits=2):
 def status():
     user, password = credentials()
     if st.session_state.get('epias_verified'):
-        text, color = 'Piyasa Verisi: Çevrimiçi', '#059669'
+        text, color = 'Piyasa Verisi: Çevrimiçi', '#34D399' if st.session_state.get('theme_mode') == 'dark' else '#059669'
     elif user and password:
-        text, color = 'Piyasa Verisi: Hazır', '#D97706'
+        text, color = 'Piyasa Verisi: Hazır', '#FFD166' if st.session_state.get('theme_mode') == 'dark' else '#9A3412'
     else:
-        text, color = 'Piyasa Verisi: Bağlı Değil', '#64748B'
+        text, color = 'Piyasa Verisi: Bağlı Değil', '#CBD5E1' if st.session_state.get('theme_mode') == 'dark' else '#475569'
     st.session_state['status_slot'].markdown(f'<span style="color:{color};font-weight:600">● {text}</span>', unsafe_allow_html=True)
 
 def header():
@@ -28,7 +28,7 @@ def header():
         st.toggle('Karanlık Mod', value=st.session_state['theme_mode'] == 'dark', key='theme_toggle', on_change=switch_theme)
     st.markdown(theme_css(st.session_state['theme_mode']), unsafe_allow_html=True)
     with left:
-        st.markdown(f'<div style="display:flex;align-items:center;gap:15px">{LOGO}<div><h2 style="margin:0">Beefull</h2><span>Fatura ve Komisyon CRM</span></div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="bee-header" style="display:flex;align-items:center;gap:15px">{LOGO}<div><h2 style="margin:0">Beefull</h2><span>Fatura ve Komisyon CRM</span></div></div>', unsafe_allow_html=True)
     with middle:
         st.session_state['status_slot'] = st.empty()
         status()
@@ -60,18 +60,18 @@ def show_table(rows):
 def figures(r, tuketim=1, theme_mode="light"):
     labels=['PTF','YEKDEM','Dağıtım','Baz BTV','Baz KDV','Komisyon KDV','Komisyon BTV','Net Komisyon','Net Enerji','Enerji Dışı','Brüt Fatura']
     vals=[r['E20'],r['E21'],r['E22'],r['E23'],r['E24'],r['E27'],r['E28'],r['E29'],0,r['E17'],0]
-    fig=go.Figure(go.Waterfall(x=labels,y=vals,measure=['relative']*8+['total','relative','total'],increasing={'marker':{'color':'#F5B700'}},decreasing={'marker':{'color':'#059669'}},totals={'marker':{'color':'#111827'}}))
+    fig=go.Figure(go.Waterfall(x=labels,y=vals,measure=['relative']*8+['total','relative','total'],increasing={'marker':{'color':'#F5B700'}},decreasing={'marker':{'color':'#059669'}},totals={'marker':{'color':'#42639C'}}))
     fig.update_layout(title='Birim Fiyat Kırılımı (TL/kWh)',template='plotly_white',separators=',.',margin=dict(l=10,r=10,t=55,b=15))
     names=['PTF','YEKDEM','Dağıtım','Vergiler','Net Komisyon','Enerji Dışı']
     values=[r['E20'],r['E21'],r['E22'],r['E23']+r['E24']+r['E27']+r['E28'],r['E29'],r['E17']]
     positive=[(name,value*tuketim) for name,value in zip(names,values) if value>0]
-    pie=go.Figure(go.Pie(labels=[p[0] for p in positive],values=[p[1] for p in positive],hole=.58))
+    pie=go.Figure(go.Pie(labels=[p[0] for p in positive],values=[p[1] for p in positive],hole=.58,marker=dict(colors=['#F5B700','#F97316','#42639C','#34D399','#FB7185','#9CA3AF'])))
     pie.update_layout(title='Fatura Maliyet Dağılımı (TL)',template='plotly_white',separators=',.',margin=dict(l=10,r=10,t=55,b=15))
     dark = theme_mode == 'dark'
     for chart in (fig, pie):
-        chart.update_layout(paper_bgcolor='#171B24' if dark else '#FFFFFF', plot_bgcolor='#171B24' if dark else '#FFFFFF', font_color='#F3F4F6' if dark else '#1C1917', hoverlabel=dict(bgcolor='#2A2F3D' if dark else '#FFFFFF', font_color='#F3F4F6' if dark else '#1C1917'))
-        chart.update_xaxes(gridcolor='#2A2F3D' if dark else '#E7DFCF')
-        chart.update_yaxes(gridcolor='#2A2F3D' if dark else '#E7DFCF')
+        chart.update_layout(paper_bgcolor='#13203A' if dark else '#FFFFFF', plot_bgcolor='#13203A' if dark else '#FFFFFF', font_color='#F1F5F9' if dark else '#0F1D3A', hoverlabel=dict(bgcolor='#304260' if dark else '#FFFFFF', font_color='#F1F5F9' if dark else '#0F1D3A'))
+        chart.update_xaxes(gridcolor='#304260' if dark else '#E6DEC8')
+        chart.update_yaxes(gridcolor='#304260' if dark else '#E6DEC8')
     return fig,pie
 
 def grafikler(r, tuketim=1):

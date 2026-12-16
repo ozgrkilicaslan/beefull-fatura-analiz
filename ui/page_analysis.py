@@ -36,6 +36,12 @@ def render():
         mods={'Otomatik (Gerçekleşen yoksa CK ve EPDK tahmininin en yükseği)':'otomatik','Tahminlerin En Yükseği (CK / EPDK)':'max','Gerçekleşen YEKDEM':'gerceklesen','CK Tahmini':'ck','EPDK Tahmini':'epdk'}
         mod=mods[st.selectbox('YEKDEM Kaynağı',list(mods))]
         auto=st.checkbox('Gerçekleşen YEKDEM Verisini Kontrol Et')
+        periods_preview=sorted(oku('dagitim_tarifeleri.json'),key=lambda p:p['baslangic'])
+        eligible=[p['baslangic'] for p in periods_preview if p['baslangic']<=ilk.isoformat()]
+        tariff=eligible[-1] if eligible else periods_preview[0]['baslangic']
+        days_preview=max(0,(son-ilk).days+1)
+        unit_preview=(fatura/tuketim) if fatura is not None and tuketim is not None and tuketim>0 else None
+        st.markdown(f'<div class="bee-preview">{days_preview} gün · BTV %{tr(selected["btv"]*100,1)} · KDV %{tr(selected["kdv"]*100,1)} · Tarife {tariff} · Brüt birim fiyat: '+(tr(unit_preview,2)+' TL/kWh' if unit_preview is not None else '—')+'</div>',unsafe_allow_html=True)
     with st.container(border=True):
         st.markdown('#### Enerji Dışı Fatura Bedelleri (KDV Hariç, TL)')
         a,b,c,d=st.columns(4)
@@ -118,6 +124,8 @@ def render():
             x3.metric('Fatura Düşüşü (Vergiler Dahil)',tr(sim['fatura_dususu'])+' ₺', '%'+tr(sim['fatura_dususu_orani']*100))
             x4.metric('Tahmini Yıllık Tasarruf',tr(sim['yillik_tasarruf'])+' ₺')
             st.caption('Aynı tüketim profiliyle tahmini 12 aylık fatura düşüşü.')
+        with st.expander('Özet Metni Kopyala'):
+            st.code(f"Beefull Fatura Analizi\nDönem: {meta['ilk']} – {meta['son']}\nKomisyon oranı: %{tr(r['E30']*100)}\nNet komisyon: {tr(r['toplam_komisyon'])} TL\nTahmini dönemlik fatura düşüşü: {tr(sim['fatura_dususu'])} TL",language=None)
         grafikler(r,g.tuketim)
         labels={'E16':'Brüt Fatura','E17':'Enerji Dışı Bedeller (KDV Dahil)','E18':'Net Enerji','E20':'PTF','E21':'YEKDEM','E22':'Dağıtım','E23':'BTV','E24':'KDV','E26':'Brüt Komisyon / Kalan Marj','E27':'Komisyon KDV','E28':'Komisyon BTV','E29':'Net Komisyon'}
         st.markdown('#### Maliyet Ayrıştırması')
@@ -126,12 +134,17 @@ def render():
             st.markdown('**Aylık YEKDEM Ağırlık Kırılımı**'); show_table(yrows)
             st.markdown('**Tarih Bazlı Dağıtım Bedeli Kırılımı**'); show_table(drows)
             st.markdown('**İlgili Tedarik Ödeme Tarihleri (Bilgilendirme)**'); show_table(payment_rows(pays))
+    if 'result' not in st.session_state:
+        st.markdown('<div class="bee-empty">🐝 Fatura bilgilerini girip Hesapla’ya bastığınızda maliyet kırılımı, komisyon analizi ve tasarruf simülasyonu burada oluşur.</div>',unsafe_allow_html=True)
     if st.session_state['history']:
         rows=st.session_state['history']; st.subheader('Oturum Kıyaslama Geçmişi'); show_table(rows)
         if len(rows)>1:
             comparison=px.bar(rows,x='Dönem',y='Komisyon %',color='Müşteri',title='Komisyon Oranı Kıyaslaması')
             dark=st.session_state.get('theme_mode')=='dark'
-            comparison.update_layout(paper_bgcolor='#171B24' if dark else '#FFFFFF',plot_bgcolor='#171B24' if dark else '#FFFFFF',font_color='#F3F4F6' if dark else '#1C1917',hoverlabel=dict(bgcolor='#2A2F3D' if dark else '#FFFFFF',font_color='#F3F4F6' if dark else '#1C1917'))
-            comparison.update_xaxes(gridcolor='#2A2F3D' if dark else '#E7DFCF'); comparison.update_yaxes(gridcolor='#2A2F3D' if dark else '#E7DFCF')
+            comparison.update_layout(paper_bgcolor='#13203A' if dark else '#FFFFFF',plot_bgcolor='#13203A' if dark else '#FFFFFF',font_color='#F1F5F9' if dark else '#0F1D3A',hoverlabel=dict(bgcolor='#304260' if dark else '#FFFFFF',font_color='#F1F5F9' if dark else '#0F1D3A'))
+            comparison.update_xaxes(gridcolor='#304260' if dark else '#E6DEC8'); comparison.update_yaxes(gridcolor='#304260' if dark else '#E6DEC8')
             st.plotly_chart(comparison,config={'displayModeBar':False},use_container_width=True)
         st.download_button('Kıyaslama Raporunu İndir',export_comparison_excel(rows),file_name='beefull_kiyaslama.xlsx')
+
+    elif 'result' in st.session_state:
+        st.markdown('<div class="bee-empty">🐝 Kıyaslama listesi henüz boş. Bu analizi ekleyerek başlayabilirsiniz.</div>', unsafe_allow_html=True)

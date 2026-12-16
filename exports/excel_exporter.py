@@ -85,11 +85,19 @@ def export_excel(g, meta=None, agirliklar=None, *, ptf_saatleri=None, yekdem_row
     p['A6']='Tarih'; p['B6']='Saat'; p['C6']='PTF (TL/MWh)'
     for item in (ptf_saatleri or [('', '', g.ptf)]): p.append([guvenli_metin(item[0]),item[1],item[2]])
     p['E3']=f'=AVERAGE(C7:C{lastptf})'
-    s['Q2']='Bileşen'; s['R2']='Birim'; s['S2']='Pozitif Toplam'
-    for i,(name,formula) in enumerate([('PTF','=D23'),('YEKDEM','=D24'),('Dağıtım','=D25'),('Vergiler','=SUM(D26:D27,D29:D30)'),('Net Komisyon','=D31'),('Enerji Dışı','=D20')],3):
-        s.cell(i,17,name); s.cell(i,18,formula); s.cell(i,19,f'=MAX(0,R{i}*$B$11)')
-    chart=BarChart(); chart.dataLabels=DataLabelList(); chart.dataLabels.showVal=True; chart.title='Maliyet Bileşenleri (TL/kWh)'; chart.add_data(Reference(s,min_col=18,min_row=2,max_row=8),titles_from_data=True); chart.set_categories(Reference(s,min_col=17,min_row=3,max_row=8)); s.add_chart(chart,'I10')
-    chart2=DoughnutChart(); chart2.dataLabels=DataLabelList(); chart2.dataLabels.showPercent=True; chart2.title='Fatura Maliyet Dağılımı'; chart2.add_data(Reference(s,min_col=19,min_row=2,max_row=8),titles_from_data=True); chart2.set_categories(Reference(s,min_col=17,min_row=3,max_row=8)); s.add_chart(chart2,'I27')
+    graph=w.create_sheet('Grafikler',1)
+    graph['A1']='Beefull · Grafikler ve Kaynak Özeti'
+    graph['T2']='Maliyet Bileşeni'; graph['U2']='Birim Fiyat (TL/kWh)'; graph['V2']='Pozitif Tutar (TL)'
+    for i,(name,formula) in enumerate([('PTF Enerji',"='Anasayfa'!D23"),('Dağıtım Bedeli',"='Anasayfa'!D25"),('YEKDEM',"='Anasayfa'!D24"),('Toplam Vergiler',"=SUM('Anasayfa'!D26:D27,'Anasayfa'!D29:D30)"),('Enerji Dışı Bedeller',"='Anasayfa'!D20"),('Net Komisyon',"='Anasayfa'!D31")],3):
+        graph.cell(i,20,name); graph.cell(i,21,formula); graph.cell(i,22,f"=MAX(0,U{i}*'Anasayfa'!$B$11)")
+    chart=BarChart(); chart.type='bar'; chart.width=18; chart.height=12; chart.legend=None
+    chart.title='Birim Fiyat Kırılımı (TL/kWh)'; chart.dataLabels=DataLabelList(); chart.dataLabels.showVal=True; chart.dataLabels.numFmt='0.000'
+    chart.add_data(Reference(graph,min_col=21,min_row=2,max_row=8),titles_from_data=True); chart.set_categories(Reference(graph,min_col=20,min_row=3,max_row=8)); graph.add_chart(chart,'B5')
+    chart2=DoughnutChart(); chart2.width=18; chart2.height=12; chart2.title='Fatura Maliyet Dağılımı'
+    chart2.legend.position='r'; chart2.dataLabels=DataLabelList(); chart2.dataLabels.showPercent=True
+    chart2.dataLabels.showCatName=False; chart2.dataLabels.showVal=False; chart2.dataLabels.showSerName=False
+    chart2.dataLabels.showLegendKey=False; chart2.dataLabels.showLeaderLines=True
+    chart2.add_data(Reference(graph,min_col=22,min_row=2,max_row=8),titles_from_data=True); chart2.set_categories(Reference(graph,min_col=20,min_row=3,max_row=8)); graph.add_chart(chart2,'B31')
     bicim(w)
     for cell in s[2]:
         cell.fill=PatternFill('solid',fgColor='F5B700'); cell.font=Font(name='Calibri',size=11,bold=True,color='17365D')
