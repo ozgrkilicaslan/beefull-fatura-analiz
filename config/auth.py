@@ -1,0 +1,2 @@
+AUTH_ENABLED = False
+ADMIN_LOCK_ENABLED = False

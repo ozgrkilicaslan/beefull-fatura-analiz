@@ -1,0 +1,172 @@
+[
+  {
+    "ad": "Aydınlatma Çift Terim OG",
+    "sinif": "Aydınlatma",
+    "terim": "Çift Terim",
+    "gerilim": "OG",
+    "btv": 0.05,
+    "kdv": 0.2,
+    "dagitim": 1601.246,
+    "epdk_ad": "Aydınlatma"
+  },
+  {
+    "ad": "Aydınlatma Tek Terim AG",
+    "sinif": "Aydınlatma",
+    "terim": "Tek Terim",
+    "gerilim": "AG",
+    "btv": 0.05,
+    "kdv": 0.2,
+    "dagitim": 2374.69,
+    "epdk_ad": "Aydınlatma"
+  },
+  {
+    "ad": "Aydınlatma Tek Terim OG",
+    "sinif": "Aydınlatma",
+    "terim": "Tek Terim",
+    "gerilim": "OG",
+    "btv": 0.05,
+    "kdv": 0.2,
+    "dagitim": 1997.432,
+    "epdk_ad": "Aydınlatma"
+  },
+  {
+    "ad": "İletim",
+    "sinif": "İletim",
+    "terim": "Grup düzeyi",
+    "gerilim": "Uygulanmaz",
+    "btv": 0.01,
+    "kdv": 0.2,
+    "dagitim": 0,
+    "epdk_ad": "İletim Sistemi Kullanıcıları"
+  },
+  {
+    "ad": "Mesken Çift Terim OG",
+    "sinif": "Mesken",
+    "terim": "Çift Terim",
+    "gerilim": "OG",
+    "btv": 0.05,
+    "kdv": 0.1,
+    "dagitim": 1652.488,
+    "epdk_ad": "Mesken"
+  },
+  {
+    "ad": "Mesken Tek Terim AG",
+    "sinif": "Mesken",
+    "terim": "Tek Terim",
+    "gerilim": "AG",
+    "btv": 0.05,
+    "kdv": 0.1,
+    "dagitim": 2424.9,
+    "epdk_ad": "Mesken"
+  },
+  {
+    "ad": "Mesken Tek Terim OG",
+    "sinif": "Mesken",
+    "terim": "Tek Terim",
+    "gerilim": "OG",
+    "btv": 0.05,
+    "kdv": 0.1,
+    "dagitim": 2040.402,
+    "epdk_ad": "Mesken"
+  },
+  {
+    "ad": "Sanayi Çift Terim OG",
+    "sinif": "Sanayi",
+    "terim": "Çift Terim",
+    "gerilim": "OG",
+    "btv": 0.01,
+    "kdv": 0.2,
+    "dagitim": 1070.498,
+    "epdk_ad": "Sanayi"
+  },
+  {
+    "ad": "Sanayi Tek Terim AG",
+    "sinif": "Sanayi",
+    "terim": "Tek Terim",
+    "gerilim": "AG",
+    "btv": 0.01,
+    "kdv": 0.2,
+    "dagitim": 1829.503,
+    "epdk_ad": "Sanayi"
+  },
+  {
+    "ad": "Sanayi Tek Terim OG",
+    "sinif": "Sanayi",
+    "terim": "Tek Terim",
+    "gerilim": "OG",
+    "btv": 0.01,
+    "kdv": 0.2,
+    "dagitim": 1182.457,
+    "epdk_ad": "Sanayi"
+  },
+  {
+    "ad": "Şehit Aileleri ve Gaziler Tek Terim AG",
+    "sinif": "Şehit",
+    "terim": "Tek Terim",
+    "gerilim": "AG",
+    "btv": 0.05,
+    "kdv": 0.1,
+    "dagitim": 1314.667,
+    "epdk_ad": "Şehit Aileleri ve Muharip Malul Gaziler"
+  },
+  {
+    "ad": "Tarımsal Sulama Çift Terim OG",
+    "sinif": "Tarımsal",
+    "terim": "Çift Terim",
+    "gerilim": "OG",
+    "btv": 0.05,
+    "kdv": 0.1,
+    "dagitim": 1374.008,
+    "epdk_ad": "Tarımsal Faaliyetler"
+  },
+  {
+    "ad": "Tarımsal Sulama Tek Terim AG",
+    "sinif": "Tarımsal",
+    "terim": "Tek Terim",
+    "gerilim": "AG",
+    "btv": 0.05,
+    "kdv": 0.1,
+    "dagitim": 2037.247,
+    "epdk_ad": "Tarımsal Faaliyetler"
+  },
+  {
+    "ad": "Tarımsal Sulama Tek Terim OG",
+    "sinif": "Tarımsal",
+    "terim": "Tek Terim",
+    "gerilim": "OG",
+    "btv": 0.05,
+    "kdv": 0.1,
+    "dagitim": 1710.785,
+    "epdk_ad": "Tarımsal Faaliyetler"
+  },
+  {
+    "ad": "Ticarethane Çift Terim OG",
+    "sinif": "Ticarethane",
+    "terim": "Çift Terim",
+    "gerilim": "OG",
+    "btv": 0.05,
+    "kdv": 0.2,
+    "dagitim": 1668.345,
+    "epdk_ad": "Kamu ve Özel Hizmetler Sektörü ile Diğer"
+  },
+  {
+    "ad": "Ticarethane Tek Terim AG",
+    "sinif": "Ticarethane",
+    "terim": "Tek Terim",
+    "gerilim": "AG",
+    "btv": 0.05,
+    "kdv": 0.2,
+    "dagitim": 2479.368,
+    "epdk_ad": "Kamu ve Özel Hizmetler Sektörü ile Diğer"
+  },
+  {
+    "ad": "Ticarethane Tek Terim OG",
+    "sinif": "Ticarethane",
+    "terim": "Tek Terim",
+    "gerilim": "OG",
+    "btv": 0.05,
+    "kdv": 0.2,
+    "dagitim": 2081.065,
+    "epdk_ad": "Kamu ve Özel Hizmetler Sektörü ile Diğer"
+  }
+]

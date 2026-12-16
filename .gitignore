@@ -1,0 +1,10 @@
+APEF_V08_General_Starter/
+Gerekli/
+*.xlsx
+*.docx
+.streamlit/secrets.toml
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
