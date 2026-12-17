@@ -45,12 +45,12 @@ password = "SIFRE"
 
 Cloud dosya sistemi kalıcı kabul edilmez. Yönetim ekranlarından JSON indirip depodaki aynı dosyaları güncelleyin. İsteğe bağlı `[github]` bölümünde `token`, `repo` (`sahip/depo`) ve `branch` tanımlanırsa yönetim kayıtları Contents API üzerinden otomatik commit edilir.
 
-**Yayın güvenliği:** Bu sürümde yönetim ekranları herkese açıktır. Her ziyaretçi ortak veri dosyalarını değiştirebilir; GitHub tokenı tanımlanırsa bu değişiklikleri depoya da gönderebilir. Bu nedenle herkese açık üretim yayını öncesi yönetim yetkilendirmesi ve veri bütünlüğü denetimi gereklidir; bu sürüm varsayılanlarıyla GitHub yazma tokenı tanımlamayın. Oturum kıyaslama geçmişi kalıcı değildir.
+**Yayın güvenliği:** Bu sürümde yönetim ekranları herkese açıktır. Her ziyaretçi ortak veri dosyalarını değiştirebilir; GitHub tokenı tanımlanırsa bu değişiklikleri depoya da gönderebilir. Bu nedenle herkese açık üretim yayını öncesi yönetim yetkilendirmesi ve veri bütünlüğü denetimi gereklidir; bu sürüm varsayılanlarıyla GitHub yazma tokenı tanımlamayın.
 
 ## Mimari
 
 - `DESIGN.md`: Beefull tasarım sistemi ve dil ilkeleri.
-- Ekranlar: Fatura ve Komisyon Analizi, Tarife ve Vergi Oranları, YEKDEM Yönetimi ve Ödeme Takvimi.
+- Ekranlar: Fatura Analizi (tekil ve toplu), Tarife ve Vergi Oranları ve YEKDEM Yönetimi.
 - `core/`: saf hesaplama ve toplu işlem.
 - `services/`: ağırlıklar, JSON saklama, EPİAŞ, EPDK ayrıştırıcıları ve isteğe bağlı GitHub API.
 - `exports/`: canlı formüllü Excel ve Unicode PDF.
@@ -59,6 +59,6 @@ Cloud dosya sistemi kalıcı kabul edilmez. Yönetim ekranlarından JSON indirip
 
 ## CRM arayüzü ve rapor
 
-Aydınlık/karanlık tema oturum boyunca üst bardan değiştirilebilir. Fatura tutarı ve tüketim Türkçe sayı biçimiyle girilir. Hedef komisyon simülatörü dönemlik net tasarruf ile vergiler dahil fatura düşüşünü gösterir; yıllık değer aynı tüketim profilinin 12 dönem sürmesi varsayımıdır.
+Aydınlık/karanlık tema oturum boyunca üst bardan değiştirilebilir. Fatura tutarı ve tüketim Türkçe sayı biçimiyle girilir. Hedef komisyon simülatörü ve şelale grafiği varsayılan olarak kapalıdır; özellik bayrakları `config/settings.py` içindedir. Toplu analizde Excel taslağını doldurun, dosyayı yükleyin ve YEKDEM kaynağını seçin. Aynı dönem için PTF yalnızca bir kez sorgulanır.
 
-Excel raporu yönetici özeti, ayrı grafik sayfası, ağırlık ve kaynaklar ile saatlik PTF detayını içerir. Excel formüllerinin sonuçları dosya hesaplama destekli bir uygulamada açıldığında güncellenir. PTF özel değerle girildiğinde saatlik piyasa kayıtları yerine özel değer kullanıldığı açıkça belirtilir. Tasarım ilkeleri `DESIGN.md` dosyasındadır.
+Tekil Excel raporu yönetici özeti, grafikler, ağırlık ve kaynaklar ile saatlik PTF detayını içerir; toplu raporda portföy, faturalar, piyasa kaynakları ve varsa hatalı satırlar bulunur. Excel formüllerinin sonuçları dosya hesaplama destekli bir uygulamada açıldığında güncellenir. PTF özel değerle girildiğinde saatlik piyasa kayıtları yerine özel değer kullanıldığı açıkça belirtilir. Tasarım ilkeleri `DESIGN.md` dosyasındadır.

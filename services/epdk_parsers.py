@@ -50,3 +50,13 @@ def karar_oku(dosya):
             sonuc[f'{yil}-{AYLAR.index(ay)+1:02}'] = float(sayi)
     if not sonuc: raise ValueError('Aylık YEKDEM tablosu bulunamadı.')
     return {'karar_no': no[1], 'karar_tarihi': date(int(tarih[3]),int(tarih[2]),int(tarih[1])).isoformat(), 'aylar': sonuc}
+
+
+def karar_birlestir(veriler: dict, karar: dict) -> None:
+    """Yalnızca yeni veya aynı tarihli kararlarla aylık tahmini günceller."""
+    yeni=karar['karar_tarihi']
+    for ay,deger in karar['aylar'].items():
+        row=veriler.setdefault(ay,{})
+        eski=row.get('epdk_karar_tarihi')
+        if row.get('epdk') is None or not eski or yeni>=eski:
+            row.update(epdk=deger,epdk_karar_tarihi=yeni,epdk_karar_no=karar['karar_no'])

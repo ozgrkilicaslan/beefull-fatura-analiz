@@ -1,122 +1,212 @@
 {
   "2026-01": {
     "gerceklesen": 162.789,
-    "epdk": null,
-    "ck": null
+    "epdk": 274.89,
+    "ck": null,
+    "epdk_karar_tarihi": "2025-12-25",
+    "epdk_karar_no": "14173",
+    "ck_senaryo_1": 162.789,
+    "ck_senaryo_2": 162.789
   },
   "2026-02": {
     "gerceklesen": 479.954,
-    "epdk": null,
-    "ck": null
+    "epdk": 201.41,
+    "ck": null,
+    "epdk_karar_tarihi": "2025-12-25",
+    "epdk_karar_no": "14173",
+    "ck_senaryo_1": 479.954,
+    "ck_senaryo_2": 479.954
   },
   "2026-03": {
     "gerceklesen": 748.941,
-    "epdk": null,
-    "ck": null
+    "epdk": 460.88,
+    "ck": null,
+    "epdk_karar_tarihi": "2025-12-25",
+    "epdk_karar_no": "14173",
+    "ck_senaryo_1": 748.941,
+    "ck_senaryo_2": 748.941
   },
   "2026-04": {
     "gerceklesen": 1040.089,
-    "epdk": null,
-    "ck": null
+    "epdk": 574.54,
+    "ck": null,
+    "epdk_karar_tarihi": "2026-04-02",
+    "epdk_karar_no": "14460",
+    "ck_senaryo_1": 1040.089,
+    "ck_senaryo_2": 1040.089
   },
   "2026-05": {
     "gerceklesen": 1318.158,
-    "epdk": null,
-    "ck": null
+    "epdk": 602.51,
+    "ck": null,
+    "epdk_karar_tarihi": "2026-04-02",
+    "epdk_karar_no": "14460",
+    "ck_senaryo_1": 1318.158,
+    "ck_senaryo_2": 1318.158
   },
   "2026-06": {
     "gerceklesen": 1089.759,
-    "epdk": null,
-    "ck": null
+    "epdk": 580.99,
+    "ck": null,
+    "epdk_karar_tarihi": "2026-04-02",
+    "epdk_karar_no": "14460",
+    "ck_senaryo_1": 1089.759,
+    "ck_senaryo_2": 1089.759
   },
   "2026-07": {
     "gerceklesen": 490.654,
     "epdk": 423.99,
-    "ck": null
+    "ck": null,
+    "epdk_karar_tarihi": "2026-07-02",
+    "epdk_karar_no": "14718",
+    "ck_senaryo_1": 490.654,
+    "ck_senaryo_2": 490.654
   },
   "2026-08": {
     "gerceklesen": 397.908,
     "epdk": 450.45,
-    "ck": null
+    "ck": null,
+    "epdk_karar_tarihi": "2026-07-02",
+    "epdk_karar_no": "14718",
+    "ck_senaryo_1": 397.908,
+    "ck_senaryo_2": 397.908
   },
   "2026-09": {
     "gerceklesen": 446.724,
     "epdk": 581.14,
-    "ck": null
+    "ck": null,
+    "epdk_karar_tarihi": "2026-07-02",
+    "epdk_karar_no": "14718",
+    "ck_senaryo_1": 446.724,
+    "ck_senaryo_2": 446.724
   },
   "2026-10": {
     "gerceklesen": 430.426,
     "epdk": 526.39,
-    "ck": null
+    "ck": null,
+    "epdk_karar_tarihi": "2026-07-02",
+    "epdk_karar_no": "14718",
+    "ck_senaryo_1": 430.426,
+    "ck_senaryo_2": 430.426
   },
   "2026-11": {
     "gerceklesen": 386.824,
     "epdk": 488.86,
-    "ck": null
+    "ck": null,
+    "epdk_karar_tarihi": "2026-07-02",
+    "epdk_karar_no": "14718",
+    "ck_senaryo_1": 386.824,
+    "ck_senaryo_2": 386.824
   },
   "2026-12": {
     "gerceklesen": null,
     "epdk": 393.75,
-    "ck": null
+    "ck": null,
+    "epdk_karar_tarihi": "2026-07-02",
+    "epdk_karar_no": "14718",
+    "ck_senaryo_1": 361.832,
+    "ck_senaryo_2": 361.832
   },
   "2027-01": {
     "gerceklesen": null,
     "epdk": null,
-    "ck": null
+    "ck": null,
+    "ck_senaryo_1": 268.998,
+    "ck_senaryo_2": 180.704
   },
   "2027-02": {
     "gerceklesen": null,
     "epdk": null,
-    "ck": null
+    "ck": null,
+    "ck_senaryo_1": 384.255,
+    "ck_senaryo_2": 240.394
   },
   "2027-03": {
     "gerceklesen": null,
     "epdk": null,
-    "ck": null
+    "ck": null,
+    "ck_senaryo_1": 634.116,
+    "ck_senaryo_2": 491.236
   },
   "2027-04": {
     "gerceklesen": null,
     "epdk": null,
-    "ck": null
+    "ck": null,
+    "ck_senaryo_1": 690.148,
+    "ck_senaryo_2": 701.541
   },
   "2027-05": {
     "gerceklesen": null,
     "epdk": null,
-    "ck": null
+    "ck": null,
+    "ck_senaryo_1": 859.813,
+    "ck_senaryo_2": 866.907
   },
   "2027-06": {
     "gerceklesen": null,
     "epdk": null,
-    "ck": null
+    "ck": null,
+    "ck_senaryo_1": 721.833,
+    "ck_senaryo_2": 736.171
   },
   "2027-07": {
     "gerceklesen": null,
     "epdk": null,
-    "ck": null
+    "ck": null,
+    "ck_senaryo_1": 303.36,
+    "ck_senaryo_2": 302.709
   },
   "2027-08": {
     "gerceklesen": null,
     "epdk": null,
-    "ck": null
+    "ck": null,
+    "ck_senaryo_1": 267.812,
+    "ck_senaryo_2": 269.492
   },
   "2027-09": {
     "gerceklesen": null,
     "epdk": null,
-    "ck": null
+    "ck": null,
+    "ck_senaryo_1": 365.176,
+    "ck_senaryo_2": 396.112
   },
   "2027-10": {
     "gerceklesen": null,
     "epdk": null,
-    "ck": null
+    "ck": null,
+    "ck_senaryo_1": 411.142,
+    "ck_senaryo_2": 417.973
   },
   "2027-11": {
     "gerceklesen": null,
     "epdk": null,
-    "ck": null
+    "ck": null,
+    "ck_senaryo_1": 380.332,
+    "ck_senaryo_2": 388.833
   },
   "2027-12": {
     "gerceklesen": null,
     "epdk": null,
-    "ck": null
+    "ck": null,
+    "ck_senaryo_1": 256.308,
+    "ck_senaryo_2": 263.855
+  },
+  "2028-01": {
+    "ck_senaryo_1": 239.679,
+    "ck_senaryo_2": 239.679,
+    "gerceklesen": null,
+    "epdk": null
+  },
+  "2028-02": {
+    "ck_senaryo_1": 389.188,
+    "ck_senaryo_2": 389.188,
+    "gerceklesen": null,
+    "epdk": null
+  },
+  "2028-03": {
+    "ck_senaryo_1": 656.061,
+    "ck_senaryo_2": 656.061,
+    "gerceklesen": null,
+    "epdk": null
   }
 }

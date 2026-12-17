@@ -43,11 +43,19 @@ def uret():
         if abs(eslesme[0] - a['dagitim']) > 1e-7:
             raise ValueError(f"EPDK ve kurallar dosyası uyuşmuyor: {a['ad']}")
         bedeller[a['ad']] = eslesme[0]
-    belge = Document(next(KAYNAK.glob('*cd0f8c2457664.docx')))
-    yekdem = {f'{y}-{m:02}': {'gerceklesen': None, 'epdk': None, 'ck': None} for y in (2026, 2027) for m in range(1, 13)}
-    for row in belge.tables[0].rows[1:]:
-        ay = AYLAR.index(row.cells[0].text.strip().lower()) + 1
-        yekdem[f'2026-{ay:02}']['epdk'] = float(row.cells[1].text.strip().replace(',', '.'))
+    # Mevcut gerçekleşen verileri koru; resmi kararları tarih sırasıyla uygula.
+    from services.epdk_parsers import karar_oku, karar_birlestir
+    from services.ck_parser import ck_yekdem_oku
+    existing = DATA / 'yekdem.json'
+    yekdem = json.loads(existing.read_text(encoding='utf-8')) if existing.exists() else {}
+    decisions = sorted((karar_oku(f) for f in KAYNAK.glob('_PortalAdmin*.docx')), key=lambda d: d['karar_tarihi'])
+    for decision in decisions: karar_birlestir(yekdem, decision)
+    candidates = list(KAYNAK.glob('2026-2027*.xlsx'))
+    if candidates:
+        for scenario, values in ck_yekdem_oku(candidates[0]).items():
+            for month, value in values.items(): yekdem.setdefault(month, {})[scenario] = value
+    for row in yekdem.values():
+        for key in ('gerceklesen', 'epdk', 'ck_senaryo_1', 'ck_senaryo_2'): row.setdefault(key, None)
     odemeler = []
     for r in kurallar['Tedarik Ödemeleri'].iter_rows(min_row=2, values_only=True):
         odemeler.append({'ay': r[1], 'yekdem': r[2].date().isoformat(), 'dagitim': r[3].date().isoformat(), 'btv': r[4].date().isoformat(), 'kalan': r[5].date().isoformat()})

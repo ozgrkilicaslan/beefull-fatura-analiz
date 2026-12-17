@@ -36,24 +36,28 @@ def gunler(baslangic: date, bitis: date):
         yield baslangic + timedelta(days=n)
 
 
+def yekdem_sec(row: dict, mod: str = 'otomatik') -> tuple[float | None, str]:
+    """Gerçekleşen ve üç tahmin arasından kaynağı seçer."""
+    names={'gerceklesen':'Gerçekleşen','epdk':'EPDK Tahmini','ck_senaryo_1':'CK Senaryo 1','ck_senaryo_2':'CK Senaryo 2','ck':'CK Tahmini'}
+    if mod == 'otomatik' and row.get('gerceklesen') is not None:
+        return row['gerceklesen'],names['gerceklesen']
+    if mod in ('otomatik','max'):
+        keys=['epdk','ck_senaryo_1','ck_senaryo_2']
+        if all(row.get(k) is None for k in ('ck_senaryo_1','ck_senaryo_2')): keys.append('ck')
+        choices=[(row[k],names[k]) for k in keys if row.get(k) is not None]
+        return max(choices,key=lambda x:x[0]) if choices else (None,'Veri yok')
+    value=row.get(mod)
+    if value is None and mod=='ck_senaryo_1': value=row.get('ck')
+    return value,names.get(mod,'Veri yok')
+
+
 def yekdem_ortalama(baslangic: date, bitis: date, veriler: dict, mod: str = 'otomatik'):
-    secimler = []
-    for gun in gunler(baslangic, bitis):
-        ay = gun.strftime('%Y-%m')
-        r = veriler.get(ay, {})
-        mevcut = r.get('gerceklesen')
-        tahminler = [r.get('ck'), r.get('epdk')]
-        tahminler = [x for x in tahminler if x is not None]
-        if mod == 'otomatik':
-            deger = mevcut if mevcut is not None else max(tahminler, default=None)
-        elif mod == 'max':
-            deger = max(tahminler, default=None)
-        else:
-            deger = r.get(mod)
-        if deger is None:
-            raise ValueError(f'{ay} için seçili YEKDEM verisi bulunamadı.')
+    secimler=[]
+    for gun in gunler(baslangic,bitis):
+        ay=gun.strftime('%Y-%m'); deger,_=yekdem_sec(veriler.get(ay,{}),mod)
+        if deger is None: raise ValueError(f'{ay} için seçili YEKDEM verisi bulunamadı.')
         secimler.append(deger)
-    return sum(secimler) / len(secimler)
+    return sum(secimler)/len(secimler)
 
 
 def dagitim_ortalama(baslangic: date, bitis: date, donemler: list, grup: str):

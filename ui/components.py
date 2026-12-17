@@ -9,6 +9,11 @@ from services.epias_client import credentials
 def tr(value, digits=2):
     return f'{value:,.{digits}f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
 
+def percent_tr(value: float) -> str:
+    """Yüzde işaretini negatif işaretinden sonra gösterir."""
+    return ('-' if value < 0 else '') + '%' + tr(abs(value))
+
+
 def status():
     user, password = credentials()
     if st.session_state.get('epias_verified'):
@@ -81,3 +86,21 @@ def grafikler(r, tuketim=1):
     with right:
         st.plotly_chart(b,config={'displayModeBar':False},use_container_width=True)
         if r['E29']<0: st.info('Piyasa altı iskonto nedeniyle komisyon negatif.')
+
+
+COST_LABELS={'E16':'Brüt Fatura Birim Fiyatı','E17':'Enerji Dışı Bedeller (KDV Dahil)','E18':'Net Enerji Birim Fiyatı','E20':'PTF','E21':'YEKDEM','E22':'Dağıtım Bedeli','E23':'BTV','E24':'KDV','E26':'Brüt Komisyon','E27':'Komisyon KDV','E28':'Komisyon BTV','E29':'Net Komisyon'}
+
+
+def cost_table(r: dict, consumption: float, bill: float) -> None:
+    """Fatura veya portföyün 13 kalemini gösterir."""
+    rows=[{'Kalem':label,'Birim (TL/kWh)':tr(r[key],4),'Toplam (TL)':tr(r[key]*consumption),'Pay (%)':percent_tr(r[key]*consumption/bill*100)} for key,label in COST_LABELS.items()]
+    rows.append({'Kalem':'Komisyon Oranı (%)','Birim (TL/kWh)':percent_tr(r['E30']*100),'Toplam (TL)':'—','Pay (%)':'—'})
+    show_table(rows)
+
+
+def donut_chart(r: dict, consumption: float, bill: float, theme_mode: str = 'light'):
+    """Negatif komisyonu çıkartıp pozitif maliyet bileşenlerini gösterir."""
+    _,fig=figures(r,consumption,theme_mode)
+    fig.update_traces(textinfo='percent',hovertemplate='%{label}: %{value:,.2f} ₺<extra></extra>')
+    fig.update_layout(height=510,legend=dict(orientation='h',y=-0.12),annotations=[dict(text=tr(bill)+' ₺',x=.5,y=.5,showarrow=False,font=dict(size=18))])
+    return fig

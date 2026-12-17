@@ -1,71 +1,70 @@
-"""YEKDEM verilerinin yönetimi."""
+"""Gerçekleşen ve tahmin YEKDEM kaynaklarının yönetimi."""
 from datetime import date
-import pandas as pd
 import streamlit as st
-from services.data_store import oku, yaz
-from services.epdk_parsers import karar_oku
-from services.epias_client import cached_yekdem, credentials, EpiasError
-from ui.page_tariffs import download
+from services.data_store import oku,yaz,yekdem_sec
+from services.epdk_parsers import karar_oku,karar_birlestir
+from services.ck_parser import ck_yekdem_oku
+from services.epias_client import cached_yekdem,credentials,EpiasError
 from ui.components import show_table
 from core.formatting import parse_tr_number
+from ui.page_tariffs import download
+
 
 def selected_value(row, mode='otomatik'):
-    names={'gerceklesen':'Gerçekleşen','epdk':'EPDK Tahmini','ck':'CK Tahmini'}
-    if mode=='otomatik' and row.get('gerceklesen') is not None: return row['gerceklesen'],names['gerceklesen']
-    if mode in ('otomatik','max'):
-        choices=[(row[k],names[k]) for k in ('ck','epdk') if row.get(k) is not None]
-        return max(choices,key=lambda x:x[0]) if choices else (None,'Veri yok')
-    return row.get(mode),names.get(mode,'Veri yok')
+    return yekdem_sec(row,mode)
+
 
 def render():
-    st.subheader('YEKDEM Yönetimi')
-    data=oku('yekdem.json')
-    upload=st.file_uploader('EPDK Kurul Kararı Yükle',type=['docx'])
-    if upload:
-        try:
-            decision=karar_oku(upload)
-            st.write(f"Karar {decision['karar_no']} — {decision['karar_tarihi']}")
-            show_table(pd.DataFrame([{'Dönem':k,'EPDK Tahmini (TL/MWh)':v} for k,v in decision['aylar'].items()]))
-            if st.button('Kurul Kararını Uygula'):
-                for month,val in decision['aylar'].items(): data.setdefault(month,{'gerceklesen':None,'epdk':None,'ck':None})['epdk']=val
-                yaz('yekdem.json',data); st.rerun()
-        except Exception: st.error('Kurul kararı okunamadı. Dosyanın biçimini kontrol edin.')
-    update_year=st.selectbox('Güncellenecek Yıl',sorted({int(month[:4]) for month in data}),index=0)
+    st.subheader('YEKDEM Yönetimi');data=oku('yekdem.json')
+    years=sorted({int(month[:4]) for month in data})
+    year=st.selectbox('Güncellenecek Yıl',years,index=years.index(date.today().year) if date.today().year in years else 0)
     if st.button('EPİAŞ Verilerini Güncelle'):
         try:
-            user,pw=credentials(); values=cached_yekdem(date(update_year,1,1),date(update_year,12,31),user,pw)
-            for month,val in values.items(): data.setdefault(month,{'gerceklesen':None,'epdk':None,'ck':None})['gerceklesen']=val
-            if not values: st.warning('Seçilen yıl için açıklanmış YEKDEM verisi bulunamadı.')
-            else: yaz('yekdem.json',data); st.success(f'{len(values)} ay güncellendi.'); st.rerun()
-        except EpiasError: st.error('Piyasa verileri alınamadı. Bağlantınızı ve hesap bilgilerinizi kontrol edin.')
-    year=st.number_input('Eklenecek Yıl',min_value=2000,max_value=2100,value=2028,step=1)
-    if st.button('Yıl Ekle'):
-        for m in range(1,13): data.setdefault(f'{year}-{m:02}',{'gerceklesen':None,'epdk':None,'ck':None})
-        yaz('yekdem.json',data); st.rerun()
+            user,pw=credentials();values=cached_yekdem(date(year,1,1),date(year,12,31),user,pw)
+            for month,val in values.items(): data.setdefault(month,{})['gerceklesen']=val
+            if values: yaz('yekdem.json',data);st.success(f'{len(values)} ay güncellendi.')
+            else: st.warning('Seçilen yıl için açıklanmış YEKDEM verisi bulunamadı.')
+        except EpiasError: st.error('Piyasa verileri alınamadı.')
+    with st.expander('EPDK Kurul Kararı Yükle (.docx)'):
+        upload=st.file_uploader('EPDK Karar Dosyası',type=['docx'])
+        if upload:
+            try:
+                decision=karar_oku(upload);st.caption(f"Karar {decision['karar_no']} · {decision['karar_tarihi']}")
+                if st.button('Kurul Kararını Uygula'): karar_birlestir(data,decision);yaz('yekdem.json',data);st.rerun()
+            except ValueError as exc: st.error(str(exc))
+    with st.expander('CK Tahmin Dosyası Yükle (.xlsx)'):
+        upload_ck=st.file_uploader('CK Tahmin Dosyası',type=['xlsx'])
+        if upload_ck:
+            try:
+                scenarios=ck_yekdem_oku(upload_ck);st.caption('İki senaryo da okundu.')
+                if st.button('CK Tahminlerini Uygula'):
+                    for key,months in scenarios.items():
+                        for month,value in months.items(): data.setdefault(month,{})[key]=value
+                    yaz('yekdem.json',data);st.rerun()
+            except ValueError as exc: st.error(str(exc))
     rows=[]
     for month,row in sorted(data.items()):
         value,source=selected_value(row)
-        rows.append({'Dönem':month,'Gerçekleşen YEKDEM (TL/MWh)':row['gerceklesen'],'EPDK Tahmini (TL/MWh)':row['epdk'],'CK Tahmini (TL/MWh)':row['ck'],'Aktif Otomatik Değer':value,'Kullanılan Kaynak':source})
-    if st.session_state.get('theme_mode') == 'dark':
-        show_table(rows)
-        month=st.selectbox('Düzenlenecek Dönem',list(sorted(data)),key='dark_yek_month')
-        values={}
-        for field,label in [('gerceklesen','Gerçekleşen YEKDEM'),('epdk','EPDK Tahmini'),('ck','CK Tahmini')]:
-            current=data[month].get(field)
-            values[field]=st.text_input(label, value='' if current is None else str(current).replace('.',','),key='dark_'+field+'_'+month)
-        if st.button('YEKDEM Tablosunu Kaydet'):
+        rows.append({'Dönem':month,'Gerçekleşen YEKDEM (TL/MWh)':row.get('gerceklesen'),'EPDK Tahmini (TL/MWh)':row.get('epdk'),'EPDK Karar Tarihi':row.get('epdk_karar_tarihi'),'CK Senaryo 1 (TL/MWh)':row.get('ck_senaryo_1'),'CK Senaryo 2 (TL/MWh)':row.get('ck_senaryo_2'),'Aktif Otomatik Değer':value,'Kullanılan Kaynak':source})
+    show_table(rows)
+
+    with st.expander('YEKDEM Değerlerini Düzenle'):
+        month=st.selectbox('Düzenlenecek Dönem',sorted(data),key='yek_edit_month')
+        edited={}
+        for key,label in [('gerceklesen','Gerçekleşen YEKDEM'),('epdk','EPDK Tahmini'),('ck_senaryo_1','CK Senaryo 1'),('ck_senaryo_2','CK Senaryo 2')]:
+            value=data[month].get(key)
+            edited[key]=st.text_input(label,value='' if value is None else str(value).replace('.',','),key=f'yek_edit_{month}_{key}')
+        if st.button('YEKDEM Değerlerini Kaydet'):
             try:
-                parsed={k:(parse_tr_number(v) if v.strip() else None) for k,v in values.items()}
-                if any(v is not None and v<0 for v in parsed.values()): raise ValueError()
-                data[month]=parsed; yaz('yekdem.json',data); st.success('YEKDEM tablosu kaydedildi.')
-            except ValueError: st.error('YEKDEM değerleri geçerli ve negatif olmayan sayılar olmalıdır.')
-    else:
-        edited=st.data_editor(pd.DataFrame(rows),disabled=['Dönem','Aktif Otomatik Değer','Kullanılan Kaynak'],hide_index=True,key='yek_editor')
-        if st.button('YEKDEM Tablosunu Kaydet'):
-            result={}
-            for row in edited.to_dict('records'):
-                result[row['Dönem']]={k:(None if pd.isna(row[col]) else float(row[col])) for k,col in [('gerceklesen','Gerçekleşen YEKDEM (TL/MWh)'),('epdk','EPDK Tahmini (TL/MWh)'),('ck','CK Tahmini (TL/MWh)')]}
-            if any(v is not None and v<0 for r in result.values() for v in r.values()): st.error('YEKDEM değerleri negatif olamaz.')
-            else: yaz('yekdem.json',result); st.success('YEKDEM tablosu kaydedildi.')
-    with st.expander('Yedekleme ve Veri Dışa Aktarım'):
+                values={key:(parse_tr_number(value) if value.strip() else None) for key,value in edited.items()}
+                if any(value is not None and value<0 for value in values.values()): raise ValueError('YEKDEM negatif olamaz.')
+                if values['epdk'] != data[month].get('epdk'):
+                    data[month].pop('epdk_karar_tarihi',None);data[month].pop('epdk_karar_no',None)
+                data[month].update(values);yaz('yekdem.json',data);st.success('Değerler kaydedildi.')
+            except ValueError as exc: st.error(str(exc))
+    with st.expander('Yeni Yıl ve Yedekleme'):
+        new_year=st.number_input('Eklenecek Yıl',min_value=2000,max_value=2100,value=2028,step=1)
+        if st.button('Yıl Ekle'):
+            for m in range(1,13): data.setdefault(f'{new_year}-{m:02}',{'gerceklesen':None,'epdk':None,'ck_senaryo_1':None,'ck_senaryo_2':None})
+            yaz('yekdem.json',data);st.rerun()
         download('yekdem.json',data,'YEKDEM Yedeğini İndir')

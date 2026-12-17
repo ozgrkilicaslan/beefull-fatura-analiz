@@ -19,10 +19,9 @@ def test_excel_formuller():
     assert 'SUMPRODUCT' in wb['Ağırlık ve Kaynaklar']['D3'].value
     assert 'AVERAGE' in wb['PTF Saatlik Detay']['E3'].value
     charts=wb['Grafikler']._charts
-    assert len(charts)==2 and len(s._charts)==0
-    assert charts[0].type=='bar' and charts[0].legend is None
-    assert charts[0].anchor._from.row==4 and charts[1].anchor._from.row==30
-    labels=charts[1].dataLabels
+    assert len(charts)==1 and len(s._charts)==0
+    assert charts[0].anchor._from.row==4
+    labels=charts[0].dataLabels
     assert labels.showPercent and labels.showLeaderLines
     assert not any((labels.showCatName,labels.showVal,labels.showSerName,labels.showLegendKey))
     assert wb['Grafikler']['U3'].value=="='Anasayfa'!D23"
@@ -52,4 +51,4 @@ def test_negatif_komisyonda_grafik_serisi():
     graph=wb['Grafikler']
     assert graph['U8'].value=="='Anasayfa'!D31"
     assert graph['V8'].value=="=MAX(0,U8*'Anasayfa'!$B$11)"
-    assert graph._charts[1].anchor._from.row-graph._charts[0].anchor._from.row>=26
+    assert len(graph._charts)==1
