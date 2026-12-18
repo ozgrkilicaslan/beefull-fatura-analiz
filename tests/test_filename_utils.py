@@ -1,4 +1,4 @@
-﻿from datetime import datetime, timezone
+from datetime import datetime, timezone
 import re
 import pytest
 from exports.filename_utils import build_timestamped_filename
@@ -39,4 +39,3 @@ def test_version_visible_in_app():
     app = AppTest.from_file(Path(__file__).resolve().parents[1] / 'app.py').run(timeout=60)
     assert not app.exception
     assert any(APP_VERSION in item.value for item in app.markdown)
-
