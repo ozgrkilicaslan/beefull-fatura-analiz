@@ -9,7 +9,8 @@ from services.data_store import oku, gunler, yekdem_ortalama, dagitim_ortalama
 from services.epias_client import credentials, cached_ptf_detay, cached_yekdem, EpiasError
 from exports.excel_exporter import export_excel
 from exports.pdf_exporter import export_pdf
-from ui.components import tr, status, tr_number_input, show_table, cost_table, donut_chart, percent_tr
+from exports.filename_utils import build_timestamped_filename
+from ui.components import tr, status, tr_number_input, show_table, cost_table, donut_chart, percent_tr, render_breakdown_and_chart
 from ui.page_yekdem import selected_value
 
 def example():
@@ -102,16 +103,14 @@ def render():
             a.metric('Komisyon Oranı (%)',percent_tr(r['E30']*100));b.metric('Net Komisyon (TL/kWh)',tr(r['E29'],4));c.metric('Toplam Net Komisyon (TL)',tr(r['toplam_komisyon']));d.metric('Net Enerji Birim Fiyatı (TL/kWh)',tr(r['E18'],4))
         st.caption(f"PTF {tr(g.ptf)} TL/MWh · {'Özel değer' if manual else str(hours)+' saat'} | YEKDEM {tr(g.yekdem)} TL/MWh · {', '.join(sorted({x['Kaynak'] for x in yrows}))} | Dağıtım {tr(g.dagitim)} TL/MWh")
         a,b=st.columns(2)
-        with a: st.download_button('Excel Raporu İndir (.xlsx)',export_excel(g,meta,details,ptf_saatleri=saatlik,yekdem_rows=yrows,dagitim_rows=drows),file_name='beefull_analiz.xlsx')
-        with b: st.download_button('PDF Özeti İndir (.pdf)',export_pdf(g,r,meta),file_name='beefull_analiz.pdf')
+        with a: st.download_button('Excel Raporu İndir (.xlsx)',export_excel(g,meta,details,ptf_saatleri=saatlik,yekdem_rows=yrows,dagitim_rows=drows),file_name=build_timestamped_filename('Beefull_Fatura_Analizi', 'xlsx'))
+        with b: st.download_button('PDF Özeti İndir (.pdf)',export_pdf(g,r,meta),file_name=build_timestamped_filename('Beefull_Fatura_Ozeti', 'pdf'))
         if SHOW_SAVINGS_SIMULATOR:
             hedef=st.slider('Hedef Komisyon Oranı (%)',0.0,100.0,3.0,0.1)
             st.metric('Tahmini Yıllık Tasarruf',tr(tasarruf_simule_et(g,hedef/100)['yillik_tasarruf']))
         if SHOW_WATERFALL_CHART:
             from ui.components import figures
             st.plotly_chart(figures(r,g.tuketim,st.session_state.get('theme_mode','light'))[0],config={'displayModeBar':False})
-        left,right=st.columns([1.32,1.0],gap='large')
-        with left: st.markdown('#### Maliyet Ayrıştırması');cost_table(r,g.tuketim,g.fatura)
-        with right: st.plotly_chart(donut_chart(r,g.tuketim,g.fatura,st.session_state.get('theme_mode','light')),config={'displayModeBar':False},use_container_width=True)
+        render_breakdown_and_chart(r, g.tuketim, g.fatura, key='breakdown_single')
     else:
         st.markdown('<div class="bee-empty">🐝 Fatura bilgilerini girip Hesapla’ya bastığınızda analiz burada oluşur.</div>',unsafe_allow_html=True)

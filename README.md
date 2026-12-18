@@ -1,3 +1,5 @@
+**Uygulama s?r?m?: v1.1.0**
+
 # Beefull | Fatura ve Komisyon Analizi
 
 Fatura toplamından Bee referans formülleriyle PTF, YEKDEM, dağıtım, vergiler ve tedarikçi komisyonunu ayrıştıran Streamlit uygulaması. Başlangıç verileri `data/` altındaki JSON dosyalarındadır. Kaynak tarifesi 04.04.2026, YEKDEM kararı 02.07.2026 tarihli 14718 sayılı karardır; kaynaklar yeni veriyle güncellenmelidir.

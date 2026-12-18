@@ -38,6 +38,10 @@ def theme_css(mode: str = 'light') -> str:
     input:focus, [data-baseweb="select"]:focus-within {{outline:2px solid #F5B700;box-shadow:0 0 0 3px rgba(245,183,0,.18)}}
     .bee-header {{background:radial-gradient(circle at 85% 20%,rgba(245,183,0,.2),transparent 40%),linear-gradient(135deg,#0F1D3A,#172B52 72%,#2B2A28);border-bottom:3px solid #F5B700;border-radius:14px;padding:14px 18px;color:#F1F5F9}}
     .bee-header h2,.bee-header span {{color:#F1F5F9!important}}
+    .bee-header .bee-version {{font-size:.72rem;font-weight:600;padding:3px 8px;border:1px solid #F5B700;border-radius:20px;vertical-align:middle;font-variant-numeric:tabular-nums}}
+    [class*="st-key-breakdown"] [data-testid="stHorizontalBlock"] {{align-items:stretch!important}}
+    [class*="st-key-breakdown"] [data-testid="stColumn"], [class*="st-key-breakdown"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"], [class*="st-key-breakdown"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] {{display:flex!important;flex-direction:column;align-self:stretch!important;flex-grow:1}}
+    [class*="st-key-breakdown"] [data-testid="stColumn"] > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"] {{flex:1}}
     .bee-preview,.bee-empty {{background:var(--bg-surface-alt);color:var(--text-primary);border:1px solid var(--border-color);border-radius:12px;padding:14px 16px;margin:12px 0}}
 
     button[kind="primary"], button[kind="primary"] p {{background:#F5B700!important;color:#0F1D3A!important}}

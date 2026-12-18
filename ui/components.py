@@ -2,6 +2,7 @@
 import streamlit as st
 import plotly.graph_objects as go
 from config.theme import theme_css, LOGO
+from config.settings import APP_VERSION
 from core.formatting import parse_tr_number, format_tr_number
 import pandas as pd
 from services.epias_client import credentials
@@ -33,7 +34,7 @@ def header():
         st.toggle('Karanlık Mod', value=st.session_state['theme_mode'] == 'dark', key='theme_toggle', on_change=switch_theme)
     st.markdown(theme_css(st.session_state['theme_mode']), unsafe_allow_html=True)
     with left:
-        st.markdown(f'<div class="bee-header" style="display:flex;align-items:center;gap:15px">{LOGO}<div><h2 style="margin:0">Beefull</h2><span>Fatura ve Komisyon CRM</span></div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="bee-header" style="display:flex;align-items:center;gap:15px">{LOGO}<div><h2 style="margin:0">Beefull <span class="bee-version">{APP_VERSION}</span></h2><span>Fatura ve Komisyon CRM</span></div></div>', unsafe_allow_html=True)
     with middle:
         st.session_state['status_slot'] = st.empty()
         status()
@@ -104,3 +105,21 @@ def donut_chart(r: dict, consumption: float, bill: float, theme_mode: str = 'lig
     fig.update_traces(textinfo='percent',hovertemplate='%{label}: %{value:,.2f} ₺<extra></extra>')
     fig.update_layout(height=510,legend=dict(orientation='h',y=-0.12),annotations=[dict(text=tr(bill)+' ₺',x=.5,y=.5,showarrow=False,font=dict(size=18))])
     return fig
+
+
+def render_breakdown_and_chart(r: dict, consumption: float, bill: float, title: str = 'Maliyet Ayrıştırması', key: str = 'breakdown') -> None:
+    """Aynı yükseklikte maliyet tablosu ve dağılım grafiği gösterir."""
+    with st.container(key=key):
+        left, right = st.columns([1.32, 1.0], gap='large', vertical_alignment='top')
+        with left:
+            with st.container(border=True):
+                st.markdown(f'#### {title}')
+                cost_table(r, consumption, bill)
+        with right:
+            with st.container(border=True):
+                st.markdown('#### Fatura Maliyet Dağılımı')
+                fig = donut_chart(r, consumption, bill, st.session_state.get('theme_mode', 'light'))
+                fig.update_layout(title=None, height=450, margin=dict(l=10, r=10, t=10, b=30))
+                st.plotly_chart(fig, config={'displayModeBar': False}, use_container_width=True)
+                if r['E29'] < 0:
+                    st.caption('Piyasa altı iskonto nedeniyle komisyon negatif.')

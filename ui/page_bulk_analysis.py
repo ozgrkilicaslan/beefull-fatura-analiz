@@ -7,7 +7,8 @@ from services.epias_client import cached_ptf_detay,credentials
 from exports.bulk_template import export_template
 from exports.excel_exporter import export_bulk_excel,export_excel
 from exports.pdf_exporter import export_pdf
-from ui.components import tr,tr_number_input,show_table,cost_table,donut_chart,COST_LABELS,percent_tr
+from exports.filename_utils import build_timestamped_filename
+from ui.components import tr,tr_number_input,show_table,cost_table,donut_chart,COST_LABELS,percent_tr,render_breakdown_and_chart
 
 MODES={'Otomatik (Gerçekleşen yoksa tahminlerin en yükseği)':'otomatik','Gerçekleşen YEKDEM (EPİAŞ)':'gerceklesen','EPDK Tahmini':'epdk','CK Senaryo 1':'ck_senaryo_1','CK Senaryo 2':'ck_senaryo_2','Tahminlerin En Yükseği (EPDK / CK Senaryo 1 / CK Senaryo 2)':'max'}
 
@@ -15,7 +16,7 @@ MODES={'Otomatik (Gerçekleşen yoksa tahminlerin en yükseği)':'otomatik','Ger
 def render():
     st.subheader('Toplu Fatura Analizi')
     groups=oku('abone_gruplari.json');st.markdown('#### Adım 1: Taslak Excel’i İndir')
-    st.download_button('Taslak Excel’i İndir',export_template(groups),file_name='Beefull_Toplu_Fatura_Taslak.xlsx')
+    st.download_button('Taslak Excel’i İndir',export_template(groups),file_name=build_timestamped_filename('Beefull_Toplu_Fatura_Taslak', 'xlsx'))
     st.markdown('#### Adım 2: Doldurulmuş Excel’i Yükle ve Hesapla')
     upload=st.file_uploader('Fatura Dosyası (.xlsx)',type=['xlsx'],key='bulk_upload')
     mode=MODES[st.selectbox('YEKDEM Kaynağı',list(MODES),key='bulk_mode')]
@@ -42,10 +43,8 @@ def render():
     with st.container(key='kpi_area'):
         a,b,c,d=st.columns(4)
         a.metric('Ağırlıklı Komisyon Oranı (%)',percent_tr(r['E30']*100));b.metric('Toplam Net Komisyon (TL)',tr(r['toplam_komisyon']),tr(r['E29'],4)+' TL/kWh');c.metric('Toplam Fatura ve Tüketim',tr(bill)+' TL',tr(consumption)+' kWh');d.metric('Analiz Edilen Fatura',f'{len(items)} / {total}',tr(r['E18'],4)+' TL/kWh')
-    st.download_button('Toplu Analiz Excel Raporu İndir (.xlsx)',export_bulk_excel(items,errors),file_name='Beefull_Toplu_Fatura_Analizi.xlsx',type='primary')
-    a,b=st.columns([1.32,1],gap='large')
-    with a: st.markdown('#### Portföy Maliyet Ayrıştırması');cost_table(r,consumption,bill)
-    with b: st.plotly_chart(donut_chart(r,consumption,bill,st.session_state.get('theme_mode','light')),config={'displayModeBar':False},use_container_width=True)
+    st.download_button('Toplu Analiz Excel Raporu İndir (.xlsx)',export_bulk_excel(items,errors),file_name=build_timestamped_filename('Beefull_Toplu_Fatura_Analizi', 'xlsx'),type='primary')
+    render_breakdown_and_chart(r, consumption, bill, title='Portf?y Maliyet Ayr??t?rmas?', key='breakdown_portfolio')
     query=st.text_input('Müşteri / Tesisat / ETSO Ara').casefold();groups_filter=st.multiselect('Abone Grubu Filtresi',sorted({x['input']['grup'] for x in items}))
     view=st.radio('Görünüm',['Özet Görünüm','Kalem Kalem Detay Görünümü'],horizontal=True)
     basis=st.radio('Değer Türü',['Birim (TL/kWh)','Toplam (TL)'],horizontal=True) if view!='Özet Görünüm' else None
@@ -60,10 +59,8 @@ def render():
     show_table(table)
     selected=st.selectbox('Detayını İncelemek İstediğiniz Faturayı Seçin',range(len(items)),format_func=lambda i:f"#{items[i]['input']['row']} — {items[i]['input']['musteri']} | %{tr(items[i]['result']['E30']*100)}")
     item=items[selected];row=item['input'];g=item['g'];result=item['result']
-    a,b=st.columns([1.32,1],gap='large')
-    with a: cost_table(result,g.tuketim,g.fatura)
-    with b: st.plotly_chart(donut_chart(result,g.tuketim,g.fatura,st.session_state.get('theme_mode','light')),config={'displayModeBar':False},use_container_width=True)
+    render_breakdown_and_chart(result, g.tuketim, g.fatura, key='breakdown_detail')
     meta={**row,'ilk':row['ilk'].isoformat(),'son':row['son'].isoformat()}
     a,b=st.columns(2)
-    with a: st.download_button('Seçili Fatura Excel Raporu',export_excel(g,meta,ptf_saatleri=item['hours']),file_name='fatura.xlsx')
-    with b: st.download_button('Seçili Fatura PDF Özeti',export_pdf(g,result,meta),file_name='fatura.pdf')
+    with a: st.download_button('Seçili Fatura Excel Raporu',export_excel(g,meta,ptf_saatleri=item['hours']),file_name=build_timestamped_filename('Beefull_Fatura_Analizi', 'xlsx'))
+    with b: st.download_button('Seçili Fatura PDF Özeti',export_pdf(g,result,meta),file_name=build_timestamped_filename('Beefull_Fatura_Ozeti', 'pdf'))
